@@ -72,7 +72,7 @@
     {
       "name": "個人事業主のための税負担シミュレーター",
       "repo": "tax-calculator",
-      "description": "所得に応じた所得税、住民税、健康保険料、年金保険料、消費税などを計算し、実質税負担率と手取り額をグラフで確認できます。",
+      "description": "売上と経費から所得税・住民税・事業税・消費税・国保・年金と手取り額を即計算。令和8年分対応、スマホ最適化。ふるさと納税上限や節税効果も表示します。",
       "url": "https://tsubokulab.github.io/claude/tax-calculator/",
       "thumbnail": "https://tsubokulab.github.io/claude/tax-calculator/images/thumb.png",
       "tags": [
