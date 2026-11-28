@@ -38,7 +38,7 @@
     return (v / 1e4).toLocaleString('ja-JP') + '万';
   }
   // 早見表用：万円単位の数字のみ（例 1,234.5）
-  const tMan = (v) => (Math.round(v / 1000) / 10).toLocaleString('ja-JP');
+  const tMan = (v) => (Math.round(v / 1000) / 10).toLocaleString('ja-JP') + '<small class="u">万円</small>';
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   // ---------- 状態 ----------
