@@ -37,6 +37,8 @@
     if (v >= 1e7 && v % 1e7 === 0) return (v / 1e7) + '千万';
     return (v / 1e4).toLocaleString('ja-JP') + '万';
   }
+  // 早見表用：万円単位の数字のみ（例 1,234.5）
+  const tMan = (v) => (Math.round(v / 1000) / 10).toLocaleString('ja-JP');
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   // ---------- 状態 ----------
@@ -587,8 +589,8 @@
       const detail = PARTS.map((p) => `<div><span>${p.label}</span><b>${yen(r[p.key])}</b></div>`).join('') +
         `<div><span>売上</span><b>${yen(r.sales)}</b></div><div><span>課税所得</span><b>${yen(r.taxableIT)}</b></div>`;
       return `<tr class="row${g === cur ? ' is-current' : ''}" tabindex="0" aria-expanded="false">
-          <td>${man(g)}</td><td>${man(r.burden)}</td><td class="take">${man(r.takeHome)}</td>
-          <td><span class="ratebar"><i style="width:${Math.min(100, r.rate * 100 / 0.6)}%"></i></span>${pct(r.rate)}</td>
+          <td>${tMan(g)}</td><td>${tMan(r.burden)}</td><td class="take">${tMan(r.takeHome)}</td>
+          <td>${pct(r.rate)}</td>
         </tr>
         <tr class="detail" hidden><td colspan="4"><div class="detail-grid">${detail}</div></td></tr>`;
     }).join('');
