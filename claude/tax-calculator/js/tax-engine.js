@@ -69,6 +69,11 @@
     }
   };
 
+  // 文芸美術国保（令和8年度・月額）
+  const BUNBI = { member: 26000, family: 15700, care: 6100, child: 600 };
+  // 協会けんぽ 任意継続（東京都 令和8年度・%）
+  const NINKEI = { health: 9.85, child: 0.23, care: 1.62, capStd: 320000 };
+
   // 簡易課税 みなし仕入率
   const SIMPLIFIED_RATES = { 1: 0.9, 2: 0.8, 3: 0.7, 4: 0.6, 5: 0.5, 6: 0.4 };
 
@@ -77,11 +82,11 @@
     expenses: 2000000,       // 経費（税込）
     age: 35,
     blue: 650000,            // 青色申告特別控除（0 = 白色）
-    insType: 'kokuho',       // kokuho | fixed
+    insType: 'kokuho',       // kokuho | bunbi | ninkei | fuyou
     kokuhoPreset: 'tokyo23',
     kMedRate: 7.51, kMedFlat: 47600, kSupRate: 2.80, kSupFlat: 17600,
     kCareRate: 2.43, kCareFlat: 17800, kChildRate: 0.27, kChildFlat: 1800,
-    fixedMonthly: 25700,     // 国保組合などの定額保険料（月額）
+    ninkeiSalary: 300000,    // 任意継続：退職時の月給（額面）
     pensionExtra: false,     // 付加年金
     smallBizMonthly: 0,      // 小規模企業共済（月額）
     idecoMonthly: 0,         // iDeCo（月額）
@@ -115,7 +120,24 @@
 
   /** 国民健康保険料 */
   function kokuhoPremium(p, totalIncome) {
-    if (p.insType === 'fixed') return { total: YEN(p.fixedMonthly * 12), parts: null, reduction: 0 };
+    const isCareAge = p.age >= 40 && p.age < 65;
+    const family = (p.spouse ? 1 : 0) + p.depGeneral + p.depSpecific; // 18歳以上とみなす家族
+    if (p.insType === 'fuyou') {
+      return { total: 0, parts: null, reduction: 0, note: '家族の扶養（保険料なし）' };
+    }
+    if (p.insType === 'bunbi') {
+      // 文芸美術国保 令和8年度：組合員26,000円、家族15,700円、介護6,100円（40〜64歳）、子ども支援金600円（18歳以上）
+      const self = BUNBI.member + BUNBI.child + (isCareAge ? BUNBI.care : 0);
+      const fam = family * (BUNBI.family + BUNBI.child) + p.children * BUNBI.family;
+      return { total: (self + fam) * 12, parts: null, reduction: 0, note: `文美国保 月${(self + fam).toLocaleString('ja-JP')}円` };
+    }
+    if (p.insType === 'ninkei') {
+      // 協会けんぽ任意継続（東京都 令和8年度）：健保9.85%＋子ども0.23%＋介護1.62%（40〜64歳）、全額自己負担
+      const std = Math.min(NINKEI.capStd, Math.max(58000, p.ninkeiSalary));
+      const rate = NINKEI.health + NINKEI.child + (isCareAge ? NINKEI.care : 0);
+      const monthly = Math.floor(std * rate / 100);
+      return { total: monthly * 12, parts: null, reduction: 0, note: `任意継続 月${monthly.toLocaleString('ja-JP')}円（標準報酬${std.toLocaleString('ja-JP')}円×${rate.toFixed(2)}%）` };
+    }
     const members = 1 + (p.spouse ? 1 : 0) + p.depGeneral + p.depSpecific + p.children;
     const base = Math.max(0, totalIncome - 430000); // 旧ただし書き所得
     // 均等割の軽減判定（目安：7割・5割・2割）
@@ -124,7 +146,6 @@
     if (judge <= 430000) red = 0.7;
     else if (judge <= 430000 + 305000 * members) red = 0.5;
     else if (judge <= 430000 + 560000 * members) red = 0.2;
-    const isCareAge = p.age >= 40 && p.age < 65;
     const part = (rate, flat, cap, heads) => {
       const v = base * rate / 100 + flat * heads * (1 - red);
       return Math.min(YEN(v), cap);
@@ -143,6 +164,7 @@
   /** 1パターンの計算 */
   function calculate(input) {
     const p = Object.assign({}, DEFAULTS, input);
+    if (!['kokuho', 'bunbi', 'ninkei', 'fuyou'].includes(p.insType)) p.insType = 'kokuho';
     const sales = Math.max(0, p.sales);
     const expenses = Math.max(0, Math.min(p.expenses, sales));
     const gross = sales - expenses;                 // 所得（売上 − 経費）
@@ -228,7 +250,7 @@
     return {
       input: p, sales, expenses, gross, totalIncome, blue,
       consumptionTax: ct, bizTax, incomeTax, residenceTax, rtIncomePart, rtFlat,
-      kokuho: kokuho.total, kokuhoParts: kokuho.parts, kokuhoReduction: kokuho.reduction,
+      kokuho: kokuho.total, kokuhoParts: kokuho.parts, kokuhoReduction: kokuho.reduction, kokuhoNote: kokuho.note,
       pension, socialIns, smallBiz, ideco, kyosai,
       dedIT, dedITTotal, taxableIT, dedRT, dedRTTotal, taxableRT,
       marginalITRate, burden, takeHome, spendable, rate, furusato

@@ -372,3 +372,33 @@ details.sub[open] > summary::after { content: "－"; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* ============ かんたん入力：保険の選択肢 ============ */
+.hint.intro { margin: -8px 0 16px; }
+.choices { display: grid; gap: 8px; }
+.choices button {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left;
+  min-height: 56px; padding: 12px 14px 12px 46px; position: relative; cursor: pointer;
+  background: var(--surface-2); border: 1.5px solid transparent; border-radius: var(--radius-sm);
+  transition: border-color .15s, background .15s;
+}
+.choices button::before {
+  content: ""; position: absolute; left: 14px; top: 50%; width: 20px; height: 20px; margin-top: -10px;
+  border-radius: 50%; border: 2px solid var(--muted); background: var(--surface);
+}
+.choices button b { font-size: 15px; }
+.choices button span { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+.choices button.on { border-color: var(--accent); background: var(--accent-soft); }
+.choices button.on::before { border: 6px solid var(--accent); }
+.sub-field { margin: 12px 0 0; }
+
+/* ============ 詳しい設定（折りたたみカード） ============ */
+details.advanced > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: center; }
+details.advanced > summary::-webkit-details-marker { display: none; }
+details.advanced > summary .card-title { margin: 0; }
+details.advanced > summary::after { content: "＋"; grid-row: 1; grid-column: 2; font-size: 20px; color: var(--accent); font-weight: 700; }
+details.advanced[open] > summary::after { content: "－"; }
+details.advanced[open] > summary { margin-bottom: 18px; }
+.adv-sub { grid-column: 1 / -1; font-size: 13px; color: var(--muted); padding-left: 36px; }
+.adv-summary { grid-column: 1 / -1; font-size: 12.5px; color: var(--accent); padding-left: 36px; line-height: 1.5; }
+details.advanced[open] .adv-summary { display: none; }

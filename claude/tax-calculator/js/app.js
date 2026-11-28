@@ -135,7 +135,7 @@
       el.addEventListener('change', () => { state[el.dataset.key] = parseValue(el, el.value); update(); });
     });
     // セグメント
-    $$('.seg[data-key]').forEach((seg) => {
+    $$('.seg[data-key], .choices[data-key]').forEach((seg) => {
       seg.addEventListener('click', (e) => {
         const b = e.target.closest('button'); if (!b) return;
         const key = seg.dataset.key;
@@ -202,7 +202,7 @@
       else el.value = v;
     });
     $$('select[data-key]').forEach((el) => { el.value = String(state[el.dataset.key]); });
-    $$('.seg[data-key]').forEach((seg) => {
+    $$('.seg[data-key], .choices[data-key]').forEach((seg) => {
       $$('button', seg).forEach((b) => {
         const on = String(state[seg.dataset.key]) === b.dataset.value;
         b.classList.toggle('on', on);
@@ -247,13 +247,30 @@
     notes.push(a < 60 ? '国民年金あり' : '国民年金なし（60歳以上）');
     if (a >= 40 && a < 65) notes.push('介護保険料あり（40〜64歳）');
     $('#age-hint').textContent = notes.join('・');
+    const ins = $('#ins-hint');
+    const careAge = a >= 40 && a < 65;
+    const insText = {
+      kokuho: `国民健康保険 月${comma(r.kokuho / 12)}円（年${man(r.kokuho)}）。所得から自動で計算します（東京23区の料率）。`,
+      bunbi: `文美国保 月${comma(r.kokuho / 12)}円。所得に関係なく定額です（令和8年度${careAge ? '・介護保険料込み' : ''}）。`,
+      ninkei: `任意継続 月${comma(r.kokuho / 12)}円。月給（上限32万円）×${careAge ? '11.70%' : '10.08%'}を全額自己負担（協会けんぽ東京都・令和8年度）。`,
+      fuyou: '保険料0円で計算します。所得が増えると扶養から外れる場合があります。'
+    };
+    ins.textContent = insText[state.insType] || insText.kokuho;
+
+    const blueLabel = { 650000: '青色65万', 550000: '青色55万', 100000: '青色10万', 0: '白色' }[state.blue] || '青色';
+    const ctLabel = { exempt: '消費税なし', twenty: '消費税 2割特例', simplified: '消費税 簡易課税', standard: '消費税 本則' }[state.ctMethod];
+    const extra = [];
+    if (state.smallBizMonthly || state.idecoMonthly) extra.push('共済・iDeCoあり');
+    if (state.spouse || state.depGeneral || state.depSpecific || state.children) extra.push('家族あり');
+    $('#adv-summary').textContent = ['いまの設定：' + blueLabel, ctLabel, state.bizTaxRate ? `事業税${state.bizTaxRate}%` : '事業税なし'].concat(extra).join('・');
+
     $('#pension-hint').textContent = a < 60
       ? `国民年金 年${comma(r.pension)}円（令和8年度 月${comma(T.PENSION_MONTHLY_R8)}円）`
       : '60歳以上のため国民年金の保険料はかかりません。';
 
     const ct = $('#ct-hint');
     const msgs = {
-      exempt: '前々年の課税売上が1,000万円以下でインボイス未登録なら納税不要です。',
+      exempt: 'インボイス登録をしていなくて、売上1,000万円以下なら、たいていこれです。',
       twenty: 'インボイス登録で課税事業者になった人向け。売上の消費税の2割を納付（令和8年分まで）。',
       simplified: '前々年の課税売上5,000万円以下で届出をした場合。業種ごとのみなし仕入率で計算。',
       standard: '売上の消費税 − 経費で支払った消費税 を納付します。'
@@ -350,7 +367,17 @@
       });
     }
 
-    // 6. 免税なのに売上1000万超
+    // 6. 健康保険の比較（文美国保）
+    if (state.insType === 'kokuho' && r.gross > 0) {
+      const bunbi = T.calculate(Object.assign({}, state, { insType: 'bunbi' }));
+      const diff = bunbi.takeHome - r.takeHome;
+      if (diff > 10000) cards.push({
+        tag: '文美国保に入れる職種なら', big: `年 +${yen(diff)}`, cls: 'good',
+        text: 'デザイナー・イラストレーター・写真家などは文芸美術国保に加入でき、保険料が定額になります（加入には所属団体が必要）。'
+      });
+    }
+
+    // 7. 免税なのに売上1000万超
     if (state.ctMethod === 'exempt' && r.sales > 10000000) {
       cards.push({ tag: '消費税に注意', big: '課税事業者に', cls: '', warn: true,
         text: '売上1,000万円超の年の2年後から消費税の納税義務が生じます。' });
@@ -614,7 +641,7 @@
         ${kp ? row('国保 医療分', yen(kp.medical), 'sub') + row('国保 後期高齢者支援金分', yen(kp.support), 'sub') +
           (kp.care ? row('国保 介護分', yen(kp.care), 'sub') : '') + row('国保 子ども・子育て支援金分', yen(kp.child), 'sub') +
           (r.kokuhoReduction ? row('均等割の軽減', `${Math.round(r.kokuhoReduction * 10)}割軽減`, 'sub') : '')
-          : row('国保組合（定額）', yen(r.kokuho), 'sub')}
+          : row(r.kokuhoNote || '健康保険', yen(r.kokuho), 'sub')}
         ${row('健康保険 合計', yen(r.kokuho), 'sum')}
         ${row('国民年金', yen(r.pension), 'sum')}
       </table>

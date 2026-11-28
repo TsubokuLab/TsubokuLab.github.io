@@ -27,7 +27,7 @@
     <div class="wrap">
       <p class="eyebrow">令和8年分（2026年）対応</p>
       <h1>個人事業主のための<br class="sp">税負担シミュレーター</h1>
-      <p class="lead">売上と経費を入れるだけ。所得税・住民税・事業税・消費税・国保・年金と、手元に残るお金を即計算します。</p>
+      <p class="lead">売上・経費・年齢・健康保険を選ぶだけ。税金と保険料、手元に残るお金がすぐにわかります。</p>
     </div>
   </header>
 
@@ -35,36 +35,27 @@
     <!-- ================= 入力 ================= -->
     <form id="form" class="inputs" autocomplete="off" onsubmit="return false">
       <section class="card">
-        <h2 class="card-title"><span class="num">1</span>売上と経費</h2>
+        <h2 class="card-title"><span class="num">1</span>かんたん入力</h2>
+        <p class="hint intro">この4つを入れるだけで計算できます。</p>
 
         <div class="field">
           <div class="field-head">
-            <label for="sales">年間売上 <small>（税込）</small></label>
+            <label for="sales">1年間の売上</label>
             <span class="man" data-man-for="sales"></span>
           </div>
           <div class="money"><input id="sales" data-key="sales" data-type="money" inputmode="numeric" enterkeyhint="done"><span>円</span></div>
-          <input type="range" class="slider" data-slider-for="sales" min="0" max="30000000" step="100000" aria-label="年間売上スライダー">
+          <input type="range" class="slider" data-slider-for="sales" min="0" max="30000000" step="100000" aria-label="売上スライダー">
+          <p class="hint">お客さんから受け取ったお金の合計（消費税込み）。</p>
         </div>
 
         <div class="field">
           <div class="field-head">
-            <label for="expenses">年間経費 <small>（税込）</small></label>
+            <label for="expenses">1年間の経費</label>
             <span class="man" data-man-for="expenses"></span>
           </div>
           <div class="money"><input id="expenses" data-key="expenses" data-type="money" inputmode="numeric" enterkeyhint="done"><span>円</span></div>
-          <input type="range" class="slider" data-slider-for="expenses" min="0" max="30000000" step="100000" aria-label="年間経費スライダー">
+          <input type="range" class="slider" data-slider-for="expenses" min="0" max="30000000" step="100000" aria-label="経費スライダー">
           <p class="hint" id="gross-hint"></p>
-        </div>
-
-        <div class="field">
-          <span class="label">申告方法</span>
-          <div class="seg" data-key="blue" data-type="int" role="radiogroup" aria-label="申告方法">
-            <button type="button" data-value="650000">青色65万</button>
-            <button type="button" data-value="550000">青色55万</button>
-            <button type="button" data-value="100000">青色10万</button>
-            <button type="button" data-value="0">白色</button>
-          </div>
-          <p class="hint">65万円控除は複式簿記＋e-Tax（または優良な電子帳簿）が条件です。</p>
         </div>
 
         <div class="field">
@@ -77,142 +68,44 @@
           </div>
           <p class="hint" id="age-hint"></p>
         </div>
+
+        <div class="field">
+          <span class="label">入っている健康保険</span>
+          <div class="choices" data-key="insType" role="radiogroup" aria-label="健康保険の種類">
+            <button type="button" data-value="kokuho"><b>国民健康保険</b><span>市区町村の国保。迷ったらこれ</span></button>
+            <button type="button" data-value="bunbi"><b>文芸美術国保（文美）</b><span>デザイナー・イラストレーター・写真家などの組合</span></button>
+            <button type="button" data-value="ninkei"><b>会社の保険を継続（任意継続）</b><span>退職後2年まで続けられる協会けんぽ</span></button>
+            <button type="button" data-value="fuyou"><b>家族の扶養に入っている</b><span>自分の保険料はかからない</span></button>
+          </div>
+          <div class="field sub-field" data-show-when="insType=ninkei">
+            <div class="field-head"><label for="ninkeiSalary">退職したときの月給（額面）</label></div>
+            <div class="money"><input id="ninkeiSalary" data-key="ninkeiSalary" data-type="money" inputmode="numeric"><span>円</span></div>
+          </div>
+          <p class="hint" id="ins-hint"></p>
+        </div>
       </section>
 
-      <section class="card">
-        <h2 class="card-title"><span class="num">2</span>健康保険・年金</h2>
+      <details class="card advanced" id="advanced">
+        <summary>
+          <span class="card-title"><span class="num">2</span>詳しい設定</span>
+          <span class="adv-sub">わからなければ、そのままでOK</span>
+          <span class="adv-summary" id="adv-summary"></span>
+        </summary>
+
         <div class="field">
-          <span class="label">健康保険</span>
-          <div class="seg" data-key="insType" role="radiogroup" aria-label="健康保険の種類">
-            <button type="button" data-value="kokuho">国民健康保険</button>
-            <button type="button" data-value="fixed">国保組合（定額）</button>
+          <span class="label">確定申告のやり方</span>
+          <div class="seg" data-key="blue" data-type="int" role="radiogroup" aria-label="申告方法">
+            <button type="button" data-value="650000">青色<br>65万控除</button>
+            <button type="button" data-value="100000">青色<br>10万控除</button>
+            <button type="button" data-value="0">白色</button>
           </div>
-        </div>
-
-        <div data-show-when="insType=kokuho">
-          <details class="sub">
-            <summary>料率を編集（初期値：東京23区 令和8年度 目安）</summary>
-            <div class="rate-grid">
-              <span></span><span class="th">所得割</span><span class="th">均等割/人</span>
-              <span class="rl">医療分</span>
-              <div class="mini"><input data-key="kMedRate" data-type="float" inputmode="decimal"><i>%</i></div>
-              <div class="mini"><input data-key="kMedFlat" data-type="money" inputmode="numeric"><i>円</i></div>
-              <span class="rl">支援金分</span>
-              <div class="mini"><input data-key="kSupRate" data-type="float" inputmode="decimal"><i>%</i></div>
-              <div class="mini"><input data-key="kSupFlat" data-type="money" inputmode="numeric"><i>円</i></div>
-              <span class="rl">介護分<small>40〜64歳</small></span>
-              <div class="mini"><input data-key="kCareRate" data-type="float" inputmode="decimal"><i>%</i></div>
-              <div class="mini"><input data-key="kCareFlat" data-type="money" inputmode="numeric"><i>円</i></div>
-              <span class="rl">子ども分</span>
-              <div class="mini"><input data-key="kChildRate" data-type="float" inputmode="decimal"><i>%</i></div>
-              <div class="mini"><input data-key="kChildFlat" data-type="money" inputmode="numeric"><i>円</i></div>
-            </div>
-            <p class="hint">お住まいの自治体のサイトで「国民健康保険料 料率」を確認して書き換えると精度が上がります。賦課限度額（合計113万円）と均等割の軽減も反映します。</p>
-            <button type="button" class="link-btn" id="kokuho-reset">料率を初期値に戻す</button>
-          </details>
-        </div>
-
-        <div class="field" data-show-when="insType=fixed">
-          <div class="field-head"><label for="fixedMonthly">保険料（月額・世帯合計）</label></div>
-          <div class="money"><input id="fixedMonthly" data-key="fixedMonthly" data-type="money" inputmode="numeric"><span>円/月</span></div>
-          <p class="hint">文芸美術国保・建設国保など、所得に関係なく定額の組合向け。最新の金額は加入組合でご確認ください。</p>
-        </div>
-
-        <label class="toggle">
-          <input type="checkbox" data-key="pensionExtra" data-type="bool">
-          <span class="toggle-ui"></span>
-          <span>付加年金に加入（＋400円/月）</span>
-        </label>
-        <p class="hint" id="pension-hint"></p>
-      </section>
-
-      <section class="card">
-        <h2 class="card-title"><span class="num">3</span>節税・控除</h2>
-        <div class="field">
-          <div class="field-head">
-            <label for="smallBizMonthly">小規模企業共済 <small>（月額）</small></label>
-            <span class="man" data-yen-for="smallBizMonthly"></span>
-          </div>
-          <input type="range" class="slider" id="smallBizMonthly" data-key="smallBizMonthly" data-type="int" min="0" max="70000" step="1000">
-          <p class="hint">月1,000〜70,000円。全額が所得控除になり、将来の退職金として受け取れます。</p>
-        </div>
-        <div class="field">
-          <div class="field-head">
-            <label for="idecoMonthly">iDeCo・国民年金基金 <small>（月額）</small></label>
-            <span class="man" data-yen-for="idecoMonthly"></span>
-          </div>
-          <input type="range" class="slider" id="idecoMonthly" data-key="idecoMonthly" data-type="int" min="0" max="68000" step="1000">
-          <p class="hint">自営業者は合計で月68,000円まで。全額が所得控除になります。</p>
-        </div>
-
-        <details class="sub">
-          <summary>その他の控除・家族</summary>
-          <div class="field">
-            <div class="field-head"><label for="lifeIns">生命保険料控除額 <small>（所得税・最大12万）</small></label></div>
-            <div class="money"><input id="lifeIns" data-key="lifeIns" data-type="money" inputmode="numeric"><span>円</span></div>
-          </div>
-          <div class="field">
-            <div class="field-head"><label for="medical">医療費控除額</label></div>
-            <div class="money"><input id="medical" data-key="medical" data-type="money" inputmode="numeric"><span>円</span></div>
-          </div>
-          <div class="field">
-            <div class="field-head"><label for="otherDed">その他の所得控除 <small>（地震保険料など）</small></label></div>
-            <div class="money"><input id="otherDed" data-key="otherDed" data-type="money" inputmode="numeric"><span>円</span></div>
-          </div>
-          <label class="toggle">
-            <input type="checkbox" data-key="spouse" data-type="bool">
-            <span class="toggle-ui"></span>
-            <span>配偶者控除あり <small>（配偶者の所得58万円以下）</small></span>
-          </label>
-          <div class="family-grid">
-            <div>
-              <span class="label">扶養 一般<small>16〜18歳・23歳〜</small></span>
-              <div class="stepper sm" data-stepper>
-                <button type="button" data-step="-1" aria-label="減らす">−</button>
-                <input data-key="depGeneral" data-type="int" inputmode="numeric" min="0" max="9" aria-label="一般扶養の人数">
-                <span class="unit">人</span>
-                <button type="button" data-step="1" aria-label="増やす">＋</button>
-              </div>
-            </div>
-            <div>
-              <span class="label">扶養 特定<small>19〜22歳</small></span>
-              <div class="stepper sm" data-stepper>
-                <button type="button" data-step="-1" aria-label="減らす">−</button>
-                <input data-key="depSpecific" data-type="int" inputmode="numeric" min="0" max="9" aria-label="特定扶養の人数">
-                <span class="unit">人</span>
-                <button type="button" data-step="1" aria-label="増やす">＋</button>
-              </div>
-            </div>
-            <div>
-              <span class="label">16歳未満の子<small>国保の人数に反映</small></span>
-              <div class="stepper sm" data-stepper>
-                <button type="button" data-step="-1" aria-label="減らす">−</button>
-                <input data-key="children" data-type="int" inputmode="numeric" min="0" max="9" aria-label="16歳未満の子の人数">
-                <span class="unit">人</span>
-                <button type="button" data-step="1" aria-label="増やす">＋</button>
-              </div>
-            </div>
-          </div>
-        </details>
-      </section>
-
-      <section class="card">
-        <h2 class="card-title"><span class="num">4</span>事業税・消費税</h2>
-        <div class="field">
-          <div class="field-head"><label for="bizTaxRate">個人事業税の税率</label></div>
-          <div class="select"><select id="bizTaxRate" data-key="bizTaxRate" data-type="int">
-            <option value="5">5%（多くの業種）</option>
-            <option value="4">4%（畜産業・水産業など）</option>
-            <option value="3">3%（あん摩・はり・きゅう等）</option>
-            <option value="0">0%（法定業種外）</option>
-          </select></div>
-          <p class="hint">デザイン・広告・写真・コンサル・設計などは5%。文筆業・芸術家などは課税対象外の場合があります。事業主控除290万円を超えた分に課税されます。</p>
+          <p class="hint">会計ソフトで帳簿をつけて e-Tax で申告していれば、たいてい「青色65万」です。</p>
         </div>
 
         <div class="field">
           <span class="label">消費税</span>
           <div class="seg seg-4" data-key="ctMethod" role="radiogroup" aria-label="消費税の計算方法">
-            <button type="button" data-value="exempt">免税</button>
+            <button type="button" data-value="exempt">払って<br>いない</button>
             <button type="button" data-value="twenty">2割特例</button>
             <button type="button" data-value="simplified">簡易課税</button>
             <button type="button" data-value="standard">本則課税</button>
@@ -238,7 +131,115 @@
           <input type="range" class="slider" id="ctTaxableExpRatio" data-key="ctTaxableExpRatio" data-type="int" min="0" max="100" step="5">
           <p class="hint">人件費・保険料・海外サービス等は対象外です。</p>
         </div>
-      </section>
+
+        <div class="field">
+          <div class="field-head"><label for="bizTaxRate">個人事業税</label></div>
+          <div class="select"><select id="bizTaxRate" data-key="bizTaxRate" data-type="int">
+            <option value="5">かかる 5%（多くの業種）</option>
+            <option value="4">かかる 4%（畜産業・水産業など）</option>
+            <option value="3">かかる 3%（あん摩・はり・きゅう等）</option>
+            <option value="0">かからない業種</option>
+          </select></div>
+          <p class="hint">デザイン・広告・写真・コンサル・設計などは5%。文筆業・芸術家などはかからない場合があります。所得290万円を超えた分にかかります。</p>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="smallBizMonthly">小規模企業共済 <small>（毎月の掛金）</small></label>
+            <span class="man" data-yen-for="smallBizMonthly"></span>
+          </div>
+          <input type="range" class="slider" id="smallBizMonthly" data-key="smallBizMonthly" data-type="int" min="0" max="70000" step="1000">
+          <p class="hint">個人事業主の退職金づくり。掛けた分だけ税金が安くなります。</p>
+        </div>
+        <div class="field">
+          <div class="field-head">
+            <label for="idecoMonthly">iDeCo <small>（毎月の掛金）</small></label>
+            <span class="man" data-yen-for="idecoMonthly"></span>
+          </div>
+          <input type="range" class="slider" id="idecoMonthly" data-key="idecoMonthly" data-type="int" min="0" max="68000" step="1000">
+          <p class="hint">自分で積み立てる年金。掛けた分だけ税金が安くなります。</p>
+        </div>
+
+        <details class="sub">
+          <summary>家族・その他の控除</summary>
+          <label class="toggle">
+            <input type="checkbox" data-key="spouse" data-type="bool">
+            <span class="toggle-ui"></span>
+            <span>配偶者を養っている <small>（配偶者の所得58万円以下）</small></span>
+          </label>
+          <div class="family-grid">
+            <div>
+              <span class="label">養っている家族<small>16〜18歳・23歳以上</small></span>
+              <div class="stepper sm" data-stepper>
+                <button type="button" data-step="-1" aria-label="減らす">−</button>
+                <input data-key="depGeneral" data-type="int" inputmode="numeric" min="0" max="9" aria-label="一般扶養の人数">
+                <span class="unit">人</span>
+                <button type="button" data-step="1" aria-label="増やす">＋</button>
+              </div>
+            </div>
+            <div>
+              <span class="label">養っている家族<small>19〜22歳</small></span>
+              <div class="stepper sm" data-stepper>
+                <button type="button" data-step="-1" aria-label="減らす">−</button>
+                <input data-key="depSpecific" data-type="int" inputmode="numeric" min="0" max="9" aria-label="特定扶養の人数">
+                <span class="unit">人</span>
+                <button type="button" data-step="1" aria-label="増やす">＋</button>
+              </div>
+            </div>
+            <div>
+              <span class="label">子ども<small>15歳以下</small></span>
+              <div class="stepper sm" data-stepper>
+                <button type="button" data-step="-1" aria-label="減らす">−</button>
+                <input data-key="children" data-type="int" inputmode="numeric" min="0" max="9" aria-label="15歳以下の子の人数">
+                <span class="unit">人</span>
+                <button type="button" data-step="1" aria-label="増やす">＋</button>
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-head"><label for="lifeIns">生命保険料控除 <small>（最大12万円）</small></label></div>
+            <div class="money"><input id="lifeIns" data-key="lifeIns" data-type="money" inputmode="numeric"><span>円</span></div>
+          </div>
+          <div class="field">
+            <div class="field-head"><label for="medical">医療費控除</label></div>
+            <div class="money"><input id="medical" data-key="medical" data-type="money" inputmode="numeric"><span>円</span></div>
+          </div>
+          <div class="field">
+            <div class="field-head"><label for="otherDed">その他の控除 <small>（地震保険料など）</small></label></div>
+            <div class="money"><input id="otherDed" data-key="otherDed" data-type="money" inputmode="numeric"><span>円</span></div>
+          </div>
+        </details>
+
+        <details class="sub">
+          <summary>年金・国保の細かい設定</summary>
+          <label class="toggle">
+            <input type="checkbox" data-key="pensionExtra" data-type="bool">
+            <span class="toggle-ui"></span>
+            <span>付加年金に入っている（＋400円/月）</span>
+          </label>
+          <p class="hint" id="pension-hint"></p>
+          <div data-show-when="insType=kokuho">
+            <p class="label" style="margin-top:14px">国民健康保険の料率 <small>初期値：東京23区 令和8年度の目安</small></p>
+            <div class="rate-grid">
+              <span></span><span class="th">所得割</span><span class="th">均等割/人</span>
+              <span class="rl">医療分</span>
+              <div class="mini"><input data-key="kMedRate" data-type="float" inputmode="decimal"><i>%</i></div>
+              <div class="mini"><input data-key="kMedFlat" data-type="money" inputmode="numeric"><i>円</i></div>
+              <span class="rl">支援金分</span>
+              <div class="mini"><input data-key="kSupRate" data-type="float" inputmode="decimal"><i>%</i></div>
+              <div class="mini"><input data-key="kSupFlat" data-type="money" inputmode="numeric"><i>円</i></div>
+              <span class="rl">介護分<small>40〜64歳</small></span>
+              <div class="mini"><input data-key="kCareRate" data-type="float" inputmode="decimal"><i>%</i></div>
+              <div class="mini"><input data-key="kCareFlat" data-type="money" inputmode="numeric"><i>円</i></div>
+              <span class="rl">子ども分</span>
+              <div class="mini"><input data-key="kChildRate" data-type="float" inputmode="decimal"><i>%</i></div>
+              <div class="mini"><input data-key="kChildFlat" data-type="money" inputmode="numeric"><i>円</i></div>
+            </div>
+            <p class="hint">お住まいの市区町村のサイトで「国民健康保険料 料率」を調べて書き換えると、より正確になります。</p>
+            <button type="button" class="link-btn" id="kokuho-reset">料率を初期値に戻す</button>
+          </div>
+        </details>
+      </details>
 
       <div class="form-actions">
         <button type="button" class="btn ghost" id="reset-btn">初期値に戻す</button>
@@ -313,6 +314,7 @@
           <li>令和8年分（2026年1〜12月）の所得税を想定。基礎控除は合計所得489万円以下で104万円、655万円以下で67万円、それ以上は62万円（令和8・9年分の特例）。</li>
           <li>毎年同じ所得が続く想定で、住民税・国保・事業税は今年の所得から計算しています（実際は前年所得ベース）。</li>
           <li>売上・経費は税込。消費税の納付額と前年分の事業税は経費に含めて所得を計算しています。</li>
+          <li>健康保険は、国保＝東京23区の令和8年度料率（目安）、文美国保＝令和8年度の定額（組合員 月26,000円・家族 月15,700円 など）、任意継続＝協会けんぽ東京都の令和8年度料率（標準報酬月額の上限32万円）で計算しています。</li>
           <li>国民年金は令和7年度（17,510円）3か月＋令和8年度（17,920円）9か月。60歳以上は対象外。65歳以上の介護保険料は年金から別途徴収のため含みません。</li>
           <li>住民税は標準税率10%＋均等割5,000円（森林環境税含む）。国保は自治体で料率が異なります。</li>
           <li>共済・iDeCoの掛金は「貯蓄」として手取りに含め、別途「自由に使えるお金」を表示します。</li>
