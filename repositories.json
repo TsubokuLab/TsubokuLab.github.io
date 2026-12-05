@@ -101,17 +101,6 @@
         "Web"
       ],
       "date": "2025-05-08"
-    },
-    {
-      "name": "超すごいメディアアート展",
-      "repo": "Claude-MediaArt",
-      "description": "Claude AIに作品の企画を考えさせて、生成AIでイメージを作成したメディアアート作品の紹介ページ",
-      "url": "https://tsubokulab.github.io/Claude-MediaArt/",
-      "thumbnail": "https://tsubokulab.github.io/Claude-MediaArt/images/ogp.jpg",
-      "tags": [
-        "Web"
-      ],
-      "date": "2025-05-08"
     }
   ]
 }
